@@ -2,7 +2,7 @@
 
 ## 1. Coordinate System
 
-Using `span = S` (default `13`), we use a clean **0-indexed half-brick slot** grid (equivalent to C3P's `balla`/`bond` system, without pixel offsets):
+Using `span = S` (default `15`), we use a clean **0-indexed half-brick slot** grid (equivalent to C3P's `balla`/`bond` system, without pixel offsets):
 
 - Half-brick slots: `j ∈ {0, 1, ..., 2S - 1}`.
 - Brick coordinates inside the potential pyramid:
@@ -116,7 +116,7 @@ Tests must verify round-trip equivalence: `apply_move` followed by `undo_move` m
 ```python
 @dataclass(frozen=True)
 class GameConfig:
-    span: int = 13
+    span: int = 15
     ncaps: int = 3
     cap_spawn: str = "classic_random"        # "classic_random" | "symmetric_mirror" | "fixed"
     fixed_caps: tuple[tuple[int, int], ...] = ()

@@ -60,9 +60,8 @@ Everything visual—page CSS variables, sky/ground gradients, brick fills/border
 }
 ```
 
-### Planned Built-in Themes
-1. **`classic-meadow`** — Inspired by the Construct 3 reference (bright sky, green meadow, orange & rose bricks). Optional extracted image assets from `Metrason_pr.c3p` if desired.
-2. **`blueprint-dark`** — High-contrast slate/indigo dark mode with crisp neon-amber & magenta bricks and technical grid lines.
-3. **`sandstone-dusk`** — Warm desert/sunset palette with terracotta & dusty-plum bricks.
+### Initial Built-in Theme (Extensible)
+- **`classic-meadow`** (initial default) — Matches the PDF / Construct 3 screenshot (bright sky, green meadow, orange & rose bricks). Optional extracted image assets from `Metrason_pr.c3p` can be wired in via `themes.json`.
+- Additional themes (e.g., dark/blueprint or sunset styles) can be added later directly in `themes.json` without changing renderer or UI code.
 
 `themes.js` persists the user's selected theme in `localStorage` and switches both CSS variables and Canvas styling instantly without resetting the match.

@@ -60,7 +60,7 @@ Stable seed backlog for creating and tracking GitHub Issues in `SrgtSajjad/Metra
 
 ### `WEB-01` — Pyodide web UI, bridge, and theme system
 - **Spec:** [05-web-ui-and-themes.md](05-web-ui-and-themes.md)
-- Implements `src/metrason/bridge.py`, `scripts/build_pages.py`, and `web/` (Pyodide client/worker, Canvas renderer, HvH/HvAI/AIvAI controls, config drawer, `themes.json` with 3 themes).
+- Implements `src/metrason/bridge.py`, `scripts/build_pages.py`, and `web/` (Pyodide client/worker, Canvas renderer, HvH/HvAI/AIvAI controls, config drawer, extensible `themes.json` starting with `classic-meadow` matching the screenshots).
 - Works locally via static HTTP server with instant theme switching and non-freezing AI turns.
 
 ### `REL-01` — GitHub Pages deploy, variant doc & final polish

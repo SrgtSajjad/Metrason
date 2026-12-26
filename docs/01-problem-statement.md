@@ -27,7 +27,7 @@ Metrason is a two-player, turn-based, deterministic (after random initial cap pl
 
 | Item | `Metrason.pdf` | `Metrason_pr.c3p` | Our Default |
 |---|---|---|---|
-| Ground width (`span`) | Text says `15` (p.4 screenshot shows `13`) | `span = 13` | `13`, configurable via `GameConfig` |
+| Ground width (`span`) | Text says `15` (p.4 screenshot shows `13`) | `span = 13` | `15` (follows PDF text), configurable via `GameConfig` |
 | End-game / stalemate check | Full rule in §8–§9 | Not implemented | Fully implemented per PDF |
 | §5.3 capture priority | In-pyramid beats fringe cap | Not guarded | Fully implemented per PDF |
 | Cap spawn distribution | "Random coordinates" | Rejection sampling biased near `(row=span/3, col=0)` | Replicated as `"classic_random"` spawn strategy |

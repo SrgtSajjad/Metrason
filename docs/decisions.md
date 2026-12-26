@@ -19,14 +19,14 @@ When sources disagree, follow this order:
 | Modular rule & variant hooks in `GameConfig` | `span`, `ncaps`, cap spawning, end conditions, winner rules, and move filters can be swapped without rewriting `Game`. |
 | Ridge Regression ML `Eval` exported to JSON | Simple, fast, interpretable, satisfies ML `Eval` deliverable, and runs in pure Python inside Pyodide. |
 | Pyodide + HTML5 Canvas + `themes.json` for GitHub Pages | Runs the real Python AI in the browser with no backend; supports HvH, HvAI, and AIvAI plus instant theme switching. |
+| Ground width (`span = 15`) | Follows official PDF text precedence over C3P/screenshot (`13`). Configurable in `GameConfig`. |
+| UI themes via `themes.json` | Themes stay pluggable with zero code changes; start with `classic-meadow` matching the screenshots and add more themes later. |
 | Delivery transcripts kept outside Git | `../delivery/transcripts/` holds full AI chat logs so the public repo stays clean. |
 
 ## Open Decisions (Revisit Anytime Before Freezing Final Variant)
 
 | Topic | Working Default | Note |
 | --- | --- | --- |
-| Ground width (`span`) | `13` (matches C3P & PDF p.4 screenshot) | PDF text mentions `15`. Configurable in `GameConfig`; decide final official baseline for the report. |
 | Proposed custom variant | Not locked in yet | Keep all 5 variant axes modular (`span`/`ncaps`, spawn rule, end condition, winner rule, move filter); lock one preset before final benchmark & report. |
-| UI themes | `classic-meadow`, `blueprint-dark`, `sandstone-dusk` | Pure Canvas first; optionally extract sprite/sky assets from `Metrason_pr.c3p` if desired. |
 | ML bootstrapping (`v2`) | Single generation (`ridge_v1.json`) | Optionally run a second self-play generation with `ridge_v1` if time allows and compare in the report. |
 | Repetition / retrieval loop cap | `max_consecutive_retrievals = 20`, 3-fold draw guard | Prevents infinite cap-retrieval loops; configurable via `GameConfig`. |
