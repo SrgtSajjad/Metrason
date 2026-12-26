@@ -98,8 +98,26 @@ function updateModeVisibility() {
   if (mode !== "aivai") stopAiLoop();
 }
 
+function playerName(idx) {
+  const labels = themeManager.active && themeManager.active.labels;
+  if (idx === 0) return (labels && labels.player0) || "Orange";
+  return (labels && labels.player1) || "Rose";
+}
+
+function syncThemeLabels() {
+  const p0 = playerName(0);
+  const p1 = playerName(1);
+  const oStrong = orangeChip.querySelector("strong");
+  const rStrong = roseChip.querySelector("strong");
+  if (oStrong) oStrong.textContent = p0;
+  if (rStrong) rStrong.textContent = p1;
+}
+
 function syncUI() {
   if (!state) return;
+  syncThemeLabels();
+  const p0 = playerName(0);
+  const p1 = playerName(1);
   const ncaps = state.ncaps;
   orangeCaps.textContent = `Caps: ${state.caps_owned[0]}/${ncaps}`;
   roseCaps.textContent = `Caps: ${state.caps_owned[1]}/${ncaps}`;
@@ -126,19 +144,19 @@ function syncUI() {
   // Status badge & banner
   alertBanner.className = "banner hidden";
   if (state.status === "WIN_ORANGE") {
-    statusBadge.textContent = "Orange Wins!";
+    statusBadge.textContent = `${p0} Wins!`;
     alertBanner.className = "banner win-orange";
-    alertBanner.textContent = `Orange wins! (${state.end_reason}, ${state.ply} plies)`;
+    alertBanner.textContent = `${p0} wins! (${state.end_reason}, ${state.ply} plies)`;
   } else if (state.status === "WIN_ROSE") {
-    statusBadge.textContent = "Rose Wins!";
+    statusBadge.textContent = `${p1} Wins!`;
     alertBanner.className = "banner win-rose";
-    alertBanner.textContent = `Rose wins! (${state.end_reason}, ${state.ply} plies)`;
+    alertBanner.textContent = `${p1} wins! (${state.end_reason}, ${state.ply} plies)`;
   } else if (state.status === "DRAW") {
     statusBadge.textContent = "Draw";
     alertBanner.className = "banner";
     alertBanner.textContent = `Draw! (${state.end_reason}, ${state.ply} plies)`;
   } else {
-    const turnName = state.turn === 0 ? "Orange" : "Rose";
+    const turnName = state.turn === 0 ? p0 : p1;
     statusBadge.textContent = busy ? `${turnName} thinking...` : `${turnName}'s turn · Ply ${state.ply}`;
     if (state.must_retrieve_cap) {
       alertBanner.className = "banner";
@@ -285,7 +303,10 @@ modeSelect.addEventListener("change", () => {
 
 themeSelect.addEventListener("change", () => {
   const theme = themeManager.apply(themeSelect.value);
-  if (theme) renderer.setTheme(theme);
+  if (theme) {
+    renderer.setTheme(theme);
+    syncUI();
+  }
 });
 
 configToggleBtn.addEventListener("click", () => configDrawer.classList.toggle("hidden"));
