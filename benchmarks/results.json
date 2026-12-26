@@ -1,0 +1,174 @@
+{
+  "config": {
+    "span": 15,
+    "ncaps": 3,
+    "pairs": 8,
+    "time_limit_ms": 80.0,
+    "seed": 42,
+    "elapsed_sec": 22.4
+  },
+  "agents": {
+    "Random": {
+      "wins": 0,
+      "losses": 96,
+      "draws": 0,
+      "score_rate": 0.0,
+      "win_rate": 0.0,
+      "avg_ms": 0.008,
+      "avg_nodes": 5.7,
+      "avg_depth": 0.0,
+      "avg_ebf": 0.0,
+      "end_reasons": {
+        "all_caps": 49,
+        "stalemate_win": 47
+      }
+    },
+    "Greedy(Heuristic)": {
+      "wins": 27,
+      "losses": 69,
+      "draws": 0,
+      "score_rate": 0.2812,
+      "win_rate": 0.2812,
+      "avg_ms": 0.103,
+      "avg_nodes": 5.5,
+      "avg_depth": 1.0,
+      "avg_ebf": 5.49,
+      "end_reasons": {
+        "all_caps": 52,
+        "stalemate_win": 44
+      }
+    },
+    "Greedy(Ridge_v1)": {
+      "wins": 66,
+      "losses": 30,
+      "draws": 0,
+      "score_rate": 0.6875,
+      "win_rate": 0.6875,
+      "avg_ms": 0.101,
+      "avg_nodes": 5.4,
+      "avg_depth": 1.0,
+      "avg_ebf": 5.41,
+      "end_reasons": {
+        "stalemate_win": 53,
+        "all_caps": 43
+      }
+    },
+    "AB(Heuristic,d=2)": {
+      "wins": 49,
+      "losses": 47,
+      "draws": 0,
+      "score_rate": 0.5104,
+      "win_rate": 0.5104,
+      "avg_ms": 0.605,
+      "avg_nodes": 29.2,
+      "avg_depth": 1.99,
+      "avg_ebf": 5.24,
+      "end_reasons": {
+        "all_caps": 47,
+        "stalemate_win": 49
+      }
+    },
+    "AB(Ridge_v1,d=2)": {
+      "wins": 65,
+      "losses": 31,
+      "draws": 0,
+      "score_rate": 0.6771,
+      "win_rate": 0.6771,
+      "avg_ms": 0.569,
+      "avg_nodes": 27.7,
+      "avg_depth": 1.98,
+      "avg_ebf": 5.11,
+      "end_reasons": {
+        "all_caps": 47,
+        "stalemate_win": 49
+      }
+    },
+    "AB(Heuristic,d=3)": {
+      "wins": 53,
+      "losses": 43,
+      "draws": 0,
+      "score_rate": 0.5521,
+      "win_rate": 0.5521,
+      "avg_ms": 2.265,
+      "avg_nodes": 113.0,
+      "avg_depth": 2.97,
+      "avg_ebf": 4.64,
+      "end_reasons": {
+        "stalemate_win": 53,
+        "all_caps": 43
+      }
+    },
+    "AB(Ridge_v1,d=3)": {
+      "wins": 76,
+      "losses": 20,
+      "draws": 0,
+      "score_rate": 0.7917,
+      "win_rate": 0.7917,
+      "avg_ms": 2.119,
+      "avg_nodes": 104.8,
+      "avg_depth": 2.96,
+      "avg_ebf": 4.52,
+      "end_reasons": {
+        "stalemate_win": 49,
+        "all_caps": 47
+      }
+    }
+  },
+  "ablations": [
+    {
+      "config": "Negamax (plain)",
+      "span": 6,
+      "depth": 3,
+      "positions": 8,
+      "avg_nodes": 70.5,
+      "reduction_pct": 0.0,
+      "avg_ms": 1.12,
+      "avg_cutoffs": 0.0,
+      "avg_tt_hits": 0.0
+    },
+    {
+      "config": "Alpha-Beta only",
+      "span": 6,
+      "depth": 3,
+      "positions": 8,
+      "avg_nodes": 43.6,
+      "reduction_pct": 38.1,
+      "avg_ms": 0.69,
+      "avg_cutoffs": 6.1,
+      "avg_tt_hits": 0.0
+    },
+    {
+      "config": "AB + TT",
+      "span": 6,
+      "depth": 3,
+      "positions": 8,
+      "avg_nodes": 43.6,
+      "reduction_pct": 38.1,
+      "avg_ms": 0.65,
+      "avg_cutoffs": 6.1,
+      "avg_tt_hits": 0.0
+    },
+    {
+      "config": "AB + Ordering",
+      "span": 6,
+      "depth": 3,
+      "positions": 8,
+      "avg_nodes": 31.9,
+      "reduction_pct": 54.8,
+      "avg_ms": 0.52,
+      "avg_cutoffs": 6.0,
+      "avg_tt_hits": 0.0
+    },
+    {
+      "config": "AB + TT + Ordering",
+      "span": 6,
+      "depth": 3,
+      "positions": 8,
+      "avg_nodes": 30.9,
+      "reduction_pct": 56.2,
+      "avg_ms": 0.52,
+      "avg_cutoffs": 6.2,
+      "avg_tt_hits": 0.0
+    }
+  ]
+}
