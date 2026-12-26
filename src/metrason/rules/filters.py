@@ -15,7 +15,10 @@ MoveFilterFn = Callable[["GameState", Action, "Game"], bool]
 
 
 def _no_cap_on_ground(state: GameState, action: Action, game: Game) -> bool:
-    """Variant example: forbid placing a reserve cap together with a row-0 brick."""
+    """Variant rule: forbid placing a reserve cap together with a row-0 brick.
+
+    Note: rules/spawning.py also skips row 0 when spawning caps for this filter.
+    """
     del state, game
     if action.action_type == ActionType.PLACE_BRICK_WITH_CAP and action.row == 0:
         return False
