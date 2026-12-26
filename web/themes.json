@@ -60,7 +60,15 @@
         "hudRose": "#e03c6d",
         "hudShadow": "rgba(0, 0, 0, 0.28)"
       },
-      "assets": null
+      "assets": {
+        "horizonBg": "assets/classic-meadow/horizonbackground.png",
+        "groundBg": "assets/classic-meadow/groundbackground.png",
+        "brickOrange": "assets/classic-meadow/brick-orange_brick-000.png",
+        "brickRose": "assets/classic-meadow/brick-rose_brick-000.png",
+        "capSprite": "assets/classic-meadow/cap-paper_cap_1-000.png",
+        "capTintOrange": "rgba(245, 130, 32, 0.36)",
+        "capTintRose": "rgba(224, 90, 135, 0.36)"
+      }
     }
   ]
 }

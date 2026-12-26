@@ -12,6 +12,9 @@ export class BoardRenderer {
     this.attachCapMode = false;
     this.humanCanAct = false;
     this.layout = null;
+    this._images = {};
+    this._tintedCaps = {};
+    this._assetToken = 0;
     this._clouds = [
       { x: 0.14, y: 0.28, s: 1.05 },
       { x: 0.34, y: 0.42, s: 0.8 },
@@ -23,7 +26,51 @@ export class BoardRenderer {
 
   setTheme(theme) {
     this.theme = theme;
+    this._images = {};
+    this._tintedCaps = {};
+    this._loadThemeAssets(theme);
     this.render();
+  }
+
+  _loadThemeAssets(theme) {
+    const token = ++this._assetToken;
+    const assets = theme && theme.assets;
+    if (!assets) return;
+
+    const keys = ["horizonBg", "groundBg", "brickOrange", "brickRose", "capSprite"];
+    for (const key of keys) {
+      const url = assets[key];
+      if (!url) continue;
+      const img = new Image();
+      img.onload = () => {
+        if (token !== this._assetToken) return;
+        this._images[key] = img;
+        if (key === "capSprite") {
+          this._buildTintedCaps(img, assets);
+        }
+        this.render();
+      };
+      img.src = url;
+    }
+  }
+
+  _buildTintedCaps(img, assets) {
+    const tints = {
+      0: assets.capTintOrange || "rgba(245, 130, 32, 0.36)",
+      1: assets.capTintRose || "rgba(224, 90, 135, 0.36)",
+    };
+    for (const [owner, color] of Object.entries(tints)) {
+      const off = document.createElement("canvas");
+      off.width = img.naturalWidth || img.width;
+      off.height = img.naturalHeight || img.height;
+      const octx = off.getContext("2d");
+      octx.drawImage(img, 0, 0);
+      octx.globalCompositeOperation = "source-atop";
+      octx.fillStyle = color;
+      octx.fillRect(0, 0, off.width, off.height);
+      octx.globalCompositeOperation = "source-over";
+      this._tintedCaps[owner] = off;
+    }
   }
 
   setState(state, { attachCapMode = false, humanCanAct = false } = {}) {
@@ -55,13 +102,13 @@ export class BoardRenderer {
     const h = this.canvas.height;
     const span = this.state.span;
     const groundY = Math.round(h * 0.85);
-    const usableW = w * 0.78;
-    const usableH = groundY - h * 0.12;
+    const usableW = w * 0.84;
+    const usableH = groundY - h * 0.1;
     const maxBrickW = usableW / span;
     const maxBrickH = usableH / span;
-    // Bricks match screenshot's wide rectangular masonry aspect (~2.7 : 1).
-    const brickW = Math.min(maxBrickW, maxBrickH * 2.55);
-    const brickH = Math.min(maxBrickH, brickW * 0.4);
+    // Match the 81x27 (3:1) sprite brick ratio cleanly.
+    const brickW = Math.min(maxBrickW, maxBrickH * 3.0);
+    const brickH = Math.min(maxBrickH, brickW / 3.0);
     const boardW = span * brickW;
     const startX = (w - boardW) / 2;
     this.layout = { w, h, span, groundY, brickW, brickH, boardW, startX };
@@ -141,7 +188,19 @@ export class BoardRenderer {
   }
 
   _drawBackdrop(ctx, c, w, h, groundY) {
-    // Sky gradient
+    const horizonImg = this._images.horizonBg;
+    const groundImg = this._images.groundBg;
+    if (horizonImg && groundImg) {
+      // Draw painted horizon sky & distant meadow filling canvas cleanly.
+      ctx.drawImage(horizonImg, 0, 0, w, h);
+      // Draw lush grass foreground strip seated along the bottom edge.
+      const stripH = Math.round((groundImg.naturalHeight / groundImg.naturalWidth) * w);
+      const stripY = Math.max(groundY - stripH * 0.34, h - stripH);
+      ctx.drawImage(groundImg, 0, stripY, w, stripH);
+      return;
+    }
+
+    // Fallback procedural sky & meadow for themes without image assets.
     const sky = ctx.createLinearGradient(0, 0, 0, groundY - 40);
     sky.addColorStop(0, c.skyTop);
     sky.addColorStop(0.55, c.skyMid);
@@ -215,13 +274,16 @@ export class BoardRenderer {
 
   _drawGroundLineAndGuides(ctx, c) {
     const L = this.layout;
-    // Ground baseline
+    // Ground baseline (subtle when painted meadow assets are active).
+    ctx.save();
     ctx.strokeStyle = c.groundLine;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = this._images.horizonBg ? 1.5 : 3;
+    ctx.globalAlpha = this._images.horizonBg ? 0.25 : 1.0;
     ctx.beginPath();
     ctx.moveTo(L.startX - 18, L.groundY);
     ctx.lineTo(L.startX + L.boardW + 18, L.groundY);
     ctx.stroke();
+    ctx.restore();
 
     // Subtle horizontal guide line for any free fringe cap so row alignment is instant.
     ctx.save();
@@ -245,6 +307,18 @@ export class BoardRenderer {
     ctx.save();
     ctx.globalAlpha = alpha;
     const { x, y, w, h } = rect;
+    const sprite = owner === 0 ? this._images.brickOrange : this._images.brickRose;
+    if (sprite) {
+      ctx.drawImage(sprite, x, y, w, h);
+      if (highlight) {
+        ctx.strokeStyle = c.lastMoveGlow;
+        ctx.lineWidth = 2.6;
+        ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+      }
+      ctx.restore();
+      return;
+    }
+
     const topCol = owner === 0 ? c.orangeBrickTop : c.roseBrickTop;
     const bodyCol = owner === 0 ? c.orangeBrickBody : c.roseBrickBody;
     const shadeCol = owner === 0 ? c.orangeBrickShade : c.roseBrickShade;
@@ -295,6 +369,31 @@ export class BoardRenderer {
   }
 
   _drawPaperHat(ctx, centerX, baseY, width, height, owner, c, isRetrievable = false, isHovered = false) {
+    const sprite =
+      owner === 0
+        ? this._tintedCaps[0] || this._images.capSprite
+        : owner === 1
+          ? this._tintedCaps[1] || this._images.capSprite
+          : this._images.capSprite;
+
+    if (sprite) {
+      const natW = sprite.naturalWidth || sprite.width || 256;
+      const natH = sprite.naturalHeight || sprite.height || 176;
+      const drawW = width * 1.12;
+      const drawH = drawW * (natH / natW);
+      ctx.save();
+      if (isRetrievable && isHovered) {
+        ctx.shadowColor = c.lastMoveGlow;
+        ctx.shadowBlur = 16;
+      } else if (owner === 0 || owner === 1) {
+        ctx.shadowColor = owner === 0 ? "rgba(245,130,32,0.55)" : "rgba(224,90,135,0.55)";
+        ctx.shadowBlur = 6;
+      }
+      ctx.drawImage(sprite, centerX - drawW * 0.5, baseY - drawH, drawW, drawH);
+      ctx.restore();
+      return;
+    }
+
     let light, mid, dark, stroke;
     if (owner === 0) {
       light = c.capOrangeLight;
