@@ -1,0 +1,6 @@
+config,span,depth,positions,avg_nodes,reduction_pct,avg_ms,avg_cutoffs,avg_tt_hits
+Negamax (plain),6,3,8,70.5,0.0,1.12,0.0,0.0
+Alpha-Beta only,6,3,8,43.6,38.1,0.69,6.1,0.0
+AB + TT,6,3,8,43.6,38.1,0.65,6.1,0.0
+AB + Ordering,6,3,8,31.9,54.8,0.52,6.0,0.0
+AB + TT + Ordering,6,3,8,30.9,56.2,0.52,6.2,0.0
