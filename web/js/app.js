@@ -110,10 +110,18 @@ function syncUI() {
   roseChip.classList.toggle("active", state.status === "ONGOING" && state.turn === 1);
 
   const canHuman = isHumanTurn() && !busy;
-  const canAttach = canHuman && state.reserve[state.turn] > 0 && state.has_legal_brick_move;
+  const hasAttachMove = state.legal_actions.some(
+    (a) => a.action_type === "PLACE_BRICK_WITH_CAP"
+  );
+  const canAttach = canHuman && hasAttachMove;
   if (!canAttach) attachCapMode = false;
   attachCapBtn.disabled = !canAttach;
   attachCapBtn.classList.toggle("active", attachCapMode);
+  if (canHuman && state.reserve[state.turn] > 0 && !hasAttachMove) {
+    attachCapBtn.title = "No legal slot available for a reserve cap right now (row >= 1 required if 'No caps on ground row' is enabled).";
+  } else {
+    attachCapBtn.title = "Toggle placing a brick together with a cap from your reserve";
+  }
 
   // Status badge & banner
   alertBanner.className = "banner hidden";
@@ -163,8 +171,9 @@ async function startNewGame() {
 
   const { config, seed } = readConfig();
   state = await client.newGame(config, seed);
+  const filterLabel = config.move_filters.length ? ` · filters=${config.move_filters.join(",")}` : "";
   telemetryBar.textContent =
-    `New game · span=${config.span}, ncaps=${config.ncaps}, spawn=${config.cap_spawn}, seed=${seed}` +
+    `New game · span=${config.span}, ncaps=${config.ncaps}, spawn=${config.cap_spawn}, seed=${seed}${filterLabel}` +
     (modeSelect.value === "hvai" ? ` · You play ${humanColor === 0 ? "Orange" : "Rose"}` : "");
   syncUI();
 

@@ -560,3 +560,35 @@ def test_classic_random_spawn_is_deterministic_and_unique() -> None:
             key = ("F", cap.row, cap.side)
         assert key not in keys
         keys.add(key)
+
+
+def test_no_cap_on_ground_skips_row_0_spawns_and_reserve_placements() -> None:
+    for strategy in ("classic_random", "symmetric_mirror"):
+        game = Game(
+            GameConfig(
+                span=9,
+                ncaps=3,
+                cap_spawn=strategy,
+                move_filters=("no_cap_on_ground",),
+            )
+        )
+        for seed in range(50):
+            state = game.new_state(seed=seed)
+            assert all(cap.row is not None and cap.row >= 1 for cap in state.caps), (
+                f"{strategy} seed={seed} spawned cap on row 0: {state.caps}"
+            )
+
+    # Reserve cap forbidden on row 0, allowed on row 1.
+    g = Game(GameConfig(span=4, ncaps=2, move_filters=("no_cap_on_ground",)))
+    s = g.state_from_caps(
+        [
+            Cap(0, owner=Player.ORANGE, location=CapLocation.IN_RESERVE),
+            Cap(1, owner=-1, location=CapLocation.FREE_IN_PYRAMID, row=3, col=0),
+        ]
+    )
+    g.apply_move(s, Action.place_brick(0, 0))  # O
+    g.apply_move(s, Action.place_brick(0, 1))  # R
+    legal = set(g.legal_actions(s))
+    assert Action.place_brick_with_cap(0, 2) not in legal
+    assert Action.place_brick_with_cap(0, 3) not in legal
+    assert Action.place_brick_with_cap(1, 0) in legal

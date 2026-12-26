@@ -10,6 +10,13 @@ from metrason.types import Cap, CapLocation, GameConfig
 SpawnFn = Callable[[GameConfig, random.Random], list[Cap]]
 
 
+def _min_spawn_row(config: GameConfig) -> int:
+    """Respect no_cap_on_ground by keeping spawned caps above row 0 when possible."""
+    if "no_cap_on_ground" in config.move_filters and config.span >= 2:
+        return 1
+    return 0
+
+
 def _spawn_classic_random(config: GameConfig, rng: random.Random) -> list[Cap]:
     """Mirror Metrason_pr.c3p rejection sampling biased near (span/3, 0).
 
@@ -19,6 +26,7 @@ def _spawn_classic_random(config: GameConfig, rng: random.Random) -> list[Cap]:
     """
     span = config.span
     ncaps = config.ncaps
+    min_row = _min_spawn_row(config)
     caps: list[Cap] = []
     used_pyramid: set[tuple[int, int]] = set()
     used_fringe: set[tuple[int, str]] = set()
@@ -27,7 +35,7 @@ def _spawn_classic_random(config: GameConfig, rng: random.Random) -> list[Cap]:
     for _ in range(max_attempts):
         if len(caps) == ncaps:
             break
-        row = rng.randint(0, span - 1)
+        row = rng.randint(min_row, span - 1)
         c = rng.uniform(0.0, float(span)) - span / 2.0
         accept_prob = 1.0 / (abs(c) + abs(row - span / 3.0) + 1.0)
         if rng.random() > accept_prob:
@@ -65,7 +73,7 @@ def _spawn_classic_random(config: GameConfig, rng: random.Random) -> list[Cap]:
 
     # Deterministic fallback fill if rejection sampling did not finish (e.g. tiny span).
     if len(caps) < ncaps:
-        for row in range(span):
+        for row in range(min_row, span):
             for col in range(span - row):
                 if len(caps) == ncaps:
                     break
@@ -84,7 +92,7 @@ def _spawn_classic_random(config: GameConfig, rng: random.Random) -> list[Cap]:
                 break
 
     if len(caps) < ncaps:
-        for row in range(span):
+        for row in range(min_row, span):
             for side in ("left", "right"):
                 if len(caps) == ncaps:
                     break
@@ -116,6 +124,7 @@ def _spawn_symmetric_mirror(config: GameConfig, rng: random.Random) -> list[Cap]
     """
     span = config.span
     ncaps = config.ncaps
+    min_row = _min_spawn_row(config)
     caps: list[Cap] = []
     used_pyramid: set[tuple[int, int]] = set()
     used_fringe: set[tuple[int, str]] = set()
@@ -123,7 +132,7 @@ def _spawn_symmetric_mirror(config: GameConfig, rng: random.Random) -> list[Cap]
     if ncaps % 2 == 1:
         center_candidates = [
             (r, (span - r - 1) // 2)
-            for r in range(span)
+            for r in range(min_row, span)
             if (span - r) % 2 == 1
         ]
         # Prefer middle-low rows similar to classic balance.
@@ -141,7 +150,7 @@ def _spawn_symmetric_mirror(config: GameConfig, rng: random.Random) -> list[Cap]
 
     pairs_needed = (ncaps - len(caps)) // 2
     pair_candidates: list[tuple[str, int, int | None]] = []
-    for r in range(span):
+    for r in range(min_row, span):
         width = span - r
         for col in range(width // 2):
             pair_candidates.append(("pyramid", r, col))
