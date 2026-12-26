@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Generated Pages bundle (built in CI or via scripts/build_pages.py)
+web/py/
+
+# Local data / logs
+*.log
+data/raw/
+benchmarks/raw/
+
+# Secrets / local env
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
