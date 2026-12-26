@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metrason — AI Strategy Game</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Metrason</h1>
+        <span class="badge" id="statusBadge">Loading Python...</span>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="inline-field" title="Game mode">
+          <span>Mode</span>
+          <select id="modeSelect">
+            <option value="hvai" selected>Human vs AI</option>
+            <option value="hvh">Human vs Human</option>
+            <option value="aivai">AI vs AI</option>
+          </select>
+        </label>
+
+        <label class="inline-field" title="Visual theme">
+          <span>Theme</span>
+          <select id="themeSelect"></select>
+        </label>
+
+        <button id="configToggleBtn" class="btn btn-secondary" type="button">Config</button>
+        <button id="newGameBtn" class="btn btn-primary" type="button">New Game</button>
+      </div>
+    </header>
+
+    <section class="config-drawer hidden" id="configDrawer">
+      <div class="config-grid">
+        <label>
+          <span>Width (span)</span>
+          <input id="spanInput" type="number" min="5" max="19" step="1" value="15">
+        </label>
+        <label>
+          <span>Caps (ncaps)</span>
+          <input id="ncapsInput" type="number" min="1" max="7" step="1" value="3">
+        </label>
+        <label>
+          <span>Cap spawn</span>
+          <select id="spawnSelect">
+            <option value="classic_random" selected>classic_random</option>
+            <option value="symmetric_mirror">symmetric_mirror</option>
+          </select>
+        </label>
+        <label>
+          <span>Winner rule</span>
+          <select id="winnerRuleSelect">
+            <option value="standard" selected>standard</option>
+            <option value="caps_tiebreak">caps_tiebreak</option>
+          </select>
+        </label>
+        <label>
+          <span>Seed (blank = random)</span>
+          <input id="seedInput" type="number" placeholder="e.g. 42">
+        </label>
+        <label class="checkbox-field">
+          <input id="noCapGroundCheck" type="checkbox">
+          <span>Forbid cap on ground row</span>
+        </label>
+      </div>
+      <div class="config-footer">
+        <button id="applyConfigBtn" class="btn btn-primary" type="button">Apply &amp; Restart</button>
+      </div>
+    </section>
+
+    <main class="stage">
+      <div class="banner hidden" id="alertBanner"></div>
+
+      <div class="canvas-wrap">
+        <canvas id="boardCanvas" width="1100" height="580"></canvas>
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <p id="loadingText">Loading Pyodide &amp; Metrason engine...</p>
+        </div>
+      </div>
+
+      <section class="controls-bar">
+        <div class="player-strip">
+          <div class="player-chip orange" id="orangeChip">
+            <span class="dot"></span>
+            <strong>Orange</strong>
+            <span class="chip-stat" id="orangeCaps">Caps: 0/3</span>
+            <span class="chip-stat" id="orangeReserve">Reserve: 0</span>
+          </div>
+          <button id="attachCapBtn" class="btn btn-toggle" type="button" disabled>
+            Attach Reserve Cap (C)
+          </button>
+          <div class="player-chip rose" id="roseChip">
+            <span class="dot"></span>
+            <strong>Rose</strong>
+            <span class="chip-stat" id="roseCaps">Caps: 0/3</span>
+            <span class="chip-stat" id="roseReserve">Reserve: 0</span>
+          </div>
+        </div>
+
+        <div class="mode-controls" id="hvaiControls">
+          <label class="inline-field">
+            <span>You play</span>
+            <select id="humanColorSelect">
+              <option value="0" selected>Orange (1st)</option>
+              <option value="1">Rose (2nd)</option>
+              <option value="random">Random</option>
+            </select>
+          </label>
+          <label class="inline-field">
+            <span>AI</span>
+            <select id="hvaiAgentSelect">
+              <option value="ab-ridge" selected>AB + Ridge ML</option>
+              <option value="ab-heuristic">AB + Heuristic</option>
+              <option value="greedy-ridge">Greedy + Ridge ML</option>
+              <option value="greedy-heuristic">Greedy + Heuristic</option>
+              <option value="random">Random</option>
+            </select>
+          </label>
+          <label class="inline-field">
+            <span>Depth</span>
+            <select id="depthSelect">
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <label class="inline-field">
+            <span>Budget (ms)</span>
+            <input id="timeBudgetInput" type="number" min="50" max="3000" step="50" value="400">
+          </label>
+        </div>
+
+        <div class="mode-controls hidden" id="aivaiControls">
+          <label class="inline-field">
+            <span>Orange AI</span>
+            <select id="orangeAgentSelect">
+              <option value="ab-ridge" selected>AB + Ridge ML</option>
+              <option value="ab-heuristic">AB + Heuristic</option>
+              <option value="greedy-ridge">Greedy + Ridge ML</option>
+              <option value="greedy-heuristic">Greedy + Heuristic</option>
+              <option value="random">Random</option>
+            </select>
+          </label>
+          <label class="inline-field">
+            <span>Rose AI</span>
+            <select id="roseAgentSelect">
+              <option value="ab-heuristic" selected>AB + Heuristic</option>
+              <option value="ab-ridge">AB + Ridge ML</option>
+              <option value="greedy-ridge">Greedy + Ridge ML</option>
+              <option value="greedy-heuristic">Greedy + Heuristic</option>
+              <option value="random">Random</option>
+            </select>
+          </label>
+          <button id="playPauseBtn" class="btn btn-primary" type="button">Play</button>
+          <button id="stepBtn" class="btn btn-secondary" type="button">Step</button>
+          <label class="inline-field">
+            <span>Delay</span>
+            <input id="delayInput" type="range" min="0" max="1500" step="100" value="300">
+          </label>
+        </div>
+
+        <div class="telemetry" id="telemetryBar">
+          Ready. Click a glowing slot to place a brick, or click one of your placed caps to retrieve it.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
