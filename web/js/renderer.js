@@ -37,7 +37,15 @@ export class BoardRenderer {
     const assets = theme && theme.assets;
     if (!assets) return;
 
-    const keys = ["horizonBg", "groundBg", "brickOrange", "brickRose", "capSprite"];
+    const keys = [
+      "horizonBg",
+      "groundBg",
+      "brickOrange",
+      "brickRose",
+      "capSprite",
+      "capSpriteOrange",
+      "capSpriteRose",
+    ];
     for (const key of keys) {
       const url = assets[key];
       if (!url) continue;
@@ -45,7 +53,7 @@ export class BoardRenderer {
       img.onload = () => {
         if (token !== this._assetToken) return;
         this._images[key] = img;
-        if (key === "capSprite") {
+        if (key === "capSprite" && !assets.capSpriteOrange && !assets.capSpriteRose) {
           this._buildTintedCaps(img, assets);
         }
         this.render();
@@ -174,6 +182,8 @@ export class BoardRenderer {
     const h = this.canvas.height;
     const groundY = this.layout ? this.layout.groundY : Math.round(h * 0.85);
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.clearRect(0, 0, w, h);
     this._drawBackdrop(ctx, c, w, h, groundY);
 
@@ -373,9 +383,9 @@ export class BoardRenderer {
   _drawPaperHat(ctx, centerX, baseY, width, height, owner, c, isRetrievable = false, isHovered = false) {
     const sprite =
       owner === 0
-        ? this._tintedCaps[0] || this._images.capSprite
+        ? this._images.capSpriteOrange || this._tintedCaps[0] || this._images.capSprite
         : owner === 1
-          ? this._tintedCaps[1] || this._images.capSprite
+          ? this._images.capSpriteRose || this._tintedCaps[1] || this._images.capSprite
           : this._images.capSprite;
 
     if (sprite) {
