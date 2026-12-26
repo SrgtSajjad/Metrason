@@ -18,6 +18,9 @@ dev = [
     "scikit-learn>=1.4",
 ]
 
+[project.scripts]
+metrason = "metrason.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
