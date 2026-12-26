@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "model": "ridge_linear",
+  "feature_names": [
+    "cap_owned_diff",
+    "cap_on_wall_diff",
+    "cap_reserve_diff",
+    "top_row_diff",
+    "top_row_is_pure_mine",
+    "second_row_diff",
+    "weighted_height_diff",
+    "next_row_cap_threat",
+    "fringe_cap_reach",
+    "mobility_diff",
+    "blocking_pressure",
+    "highest_brick_diff"
+  ],
+  "weights": [
+    0.846105,
+    0.42696,
+    0.419145,
+    0.137334,
+    0.155098,
+    0.002592,
+    0.241628,
+    0.862707,
+    1.451071,
+    0.015946,
+    0.050239,
+    -1.229268
+  ],
+  "bias": 0.0,
+  "scale": 10.0,
+  "metadata": {
+    "train_games": 200,
+    "val_games": 50,
+    "train_samples": 20605,
+    "val_samples": 5002,
+    "alpha": 0.01,
+    "val_mse": 0.340088,
+    "val_sign_acc": 0.714,
+    "blend_alpha": 0.7,
+    "score_scale": 25.0,
+    "seed": 42,
+    "fit_intercept": false,
+    "alpha_sweep": [
+      {
+        "alpha": 0.01,
+        "val_mse": 0.340088,
+        "val_sign_acc": 0.714
+      },
+      {
+        "alpha": 0.1,
+        "val_mse": 0.34016,
+        "val_sign_acc": 0.714
+      },
+      {
+        "alpha": 1.0,
+        "val_mse": 0.340163,
+        "val_sign_acc": 0.7136
+      },
+      {
+        "alpha": 10.0,
+        "val_mse": 0.340446,
+        "val_sign_acc": 0.7152
+      },
+      {
+        "alpha": 100.0,
+        "val_mse": 0.344192,
+        "val_sign_acc": 0.7122
+      },
+      {
+        "alpha": 500.0,
+        "val_mse": 0.353748,
+        "val_sign_acc": 0.7016
+      }
+    ],
+    "span": 15,
+    "ncaps": 3,
+    "depth": 2,
+    "epsilon": 0.15,
+    "teacher": "HeuristicEval",
+    "wins_orange": 127,
+    "wins_rose": 115,
+    "draws": 8,
+    "gen_seconds": 19.93
+  }
+}
