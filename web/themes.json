@@ -69,6 +69,53 @@
         "capTintOrange": "rgba(245, 130, 32, 0.36)",
         "capTintRose": "rgba(224, 90, 135, 0.36)"
       }
+    },
+    {
+      "id": "victorian-london",
+      "name": "Victorian London (1900s)",
+      "labels": {
+        "player0": "Crimson",
+        "player1": "Slate"
+      },
+      "css": {
+        "--bg-page": "#181e29",
+        "--panel-bg": "rgba(28, 34, 46, 0.92)",
+        "--panel-border": "rgba(228, 185, 114, 0.28)",
+        "--text": "#f3ead8",
+        "--text-muted": "#c2b69e",
+        "--accent": "#c8523d",
+        "--accent-rose": "#5a8ca8",
+        "--accent-soft": "rgba(228, 185, 114, 0.18)",
+        "--control-bg": "#232a38",
+        "--control-border": "#4a5366",
+        "--shadow": "0 14px 36px rgba(0, 0, 0, 0.45)"
+      },
+      "canvas": {
+        "skyTop": "#1c263a",
+        "skyMid": "#46516b",
+        "skyBottom": "#b89068",
+        "groundLine": "#6b6258",
+        "legalHint": "rgba(255, 224, 150, 0.30)",
+        "legalBorder": "rgba(255, 224, 150, 0.85)",
+        "blockedHint": "rgba(220, 68, 55, 0.28)",
+        "lastMoveGlow": "#ffd978",
+        "fringeGuide": "rgba(255, 224, 150, 0.55)",
+        "hudOrange": "#e67c65",
+        "hudRose": "#8ebbd6",
+        "hudShadow": "rgba(0, 0, 0, 0.65)",
+        "hudFont": "800 32px Georgia, 'Times New Roman', serif"
+      },
+      "assets": {
+        "horizonBg": "assets/victorian-london/backdrop.jpg",
+        "brickOrange": "assets/victorian-london/brick-crimson.png",
+        "brickRose": "assets/victorian-london/brick-slate.png",
+        "capSprite": "assets/victorian-london/top-hat.png",
+        "capTintOrange": "rgba(196, 66, 46, 0.42)",
+        "capTintRose": "rgba(82, 148, 186, 0.42)",
+        "capGlowOrange": "rgba(230, 124, 101, 0.72)",
+        "capGlowRose": "rgba(142, 187, 214, 0.72)",
+        "capScale": 0.94
+      }
     }
   ]
 }

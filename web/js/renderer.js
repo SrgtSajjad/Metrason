@@ -190,13 +190,15 @@ export class BoardRenderer {
   _drawBackdrop(ctx, c, w, h, groundY) {
     const horizonImg = this._images.horizonBg;
     const groundImg = this._images.groundBg;
-    if (horizonImg && groundImg) {
-      // Draw painted horizon sky & distant meadow filling canvas cleanly.
+    if (horizonImg) {
+      // Draw painted horizon sky & scene filling canvas cleanly.
       ctx.drawImage(horizonImg, 0, 0, w, h);
-      // Draw lush grass foreground strip seated along the bottom edge.
-      const stripH = Math.round((groundImg.naturalHeight / groundImg.naturalWidth) * w);
-      const stripY = Math.max(groundY - stripH * 0.34, h - stripH);
-      ctx.drawImage(groundImg, 0, stripY, w, stripH);
+      if (groundImg) {
+        // Draw optional foreground strip seated along the bottom edge.
+        const stripH = Math.round((groundImg.naturalHeight / groundImg.naturalWidth) * w);
+        const stripY = Math.max(groundY - stripH * 0.34, h - stripH);
+        ctx.drawImage(groundImg, 0, stripY, w, stripH);
+      }
       return;
     }
 
@@ -377,17 +379,22 @@ export class BoardRenderer {
           : this._images.capSprite;
 
     if (sprite) {
+      const assets = (this.theme && this.theme.assets) || {};
       const natW = sprite.naturalWidth || sprite.width || 256;
       const natH = sprite.naturalHeight || sprite.height || 176;
-      const drawW = width * 1.12;
+      const capScale = assets.capScale || 1.12;
+      const drawW = width * capScale;
       const drawH = drawW * (natH / natW);
       ctx.save();
       if (isRetrievable && isHovered) {
         ctx.shadowColor = c.lastMoveGlow;
         ctx.shadowBlur = 16;
-      } else if (owner === 0 || owner === 1) {
-        ctx.shadowColor = owner === 0 ? "rgba(245,130,32,0.55)" : "rgba(224,90,135,0.55)";
-        ctx.shadowBlur = 6;
+      } else if (owner === 0) {
+        ctx.shadowColor = assets.capGlowOrange || "rgba(245,130,32,0.55)";
+        ctx.shadowBlur = 7;
+      } else if (owner === 1) {
+        ctx.shadowColor = assets.capGlowRose || "rgba(224,90,135,0.55)";
+        ctx.shadowBlur = 7;
       }
       ctx.drawImage(sprite, centerX - drawW * 0.5, baseY - drawH, drawW, drawH);
       ctx.restore();
@@ -522,7 +529,7 @@ export class BoardRenderer {
   _drawCornerHud(ctx, c) {
     const [bricksO, bricksR] = this.state.brick_counts;
     ctx.save();
-    ctx.font = "800 32px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.font = c.hudFont || "800 32px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
     ctx.shadowColor = c.hudShadow;
     ctx.shadowBlur = 4;
     ctx.textBaseline = "top";
