@@ -1,0 +1,6 @@
+# Offline development, testing, and ML training dependencies.
+# Core runtime (src/metrason/) uses the Python standard library only.
+pytest>=8.0
+ruff>=0.8.0
+numpy>=1.26
+scikit-learn>=1.4
