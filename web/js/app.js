@@ -5,6 +5,7 @@ import { ThemeManager } from "./themes.js";
 const el = (id) => document.getElementById(id);
 
 const canvas = el("boardCanvas");
+const canvasScroll = el("canvasScroll");
 const statusBadge = el("statusBadge");
 const loadingOverlay = el("loadingOverlay");
 const loadingText = el("loadingText");
@@ -120,6 +121,32 @@ function syncThemeLabels() {
   if (rStrong) rStrong.textContent = p1;
   document.querySelectorAll("[data-p0-name]").forEach((node) => { node.textContent = p0; });
   document.querySelectorAll("[data-p1-name]").forEach((node) => { node.textContent = p1; });
+  syncThemeSprites();
+}
+
+function syncThemeSprites() {
+  const assets = (themeManager.active && themeManager.active.assets) || {};
+  const map = {
+    brick0: assets.brickOrange,
+    brick1: assets.brickRose,
+    capFree: assets.capSprite,
+    cap0: assets.capSpriteOrange || assets.capSprite,
+    cap1: assets.capSpriteRose || assets.capSprite,
+  };
+  document.querySelectorAll("[data-sprite]").forEach((img) => {
+    const key = img.getAttribute("data-sprite");
+    const src = map[key];
+    if (src && img.getAttribute("src") !== src) {
+      img.setAttribute("src", src);
+    }
+  });
+}
+
+function centerBoardOnMobile() {
+  if (!canvasScroll) return;
+  if (canvasScroll.scrollWidth > canvasScroll.clientWidth) {
+    canvasScroll.scrollLeft = Math.round((canvasScroll.scrollWidth - canvasScroll.clientWidth) / 2);
+  }
 }
 
 function syncRulesSummary() {
@@ -228,6 +255,7 @@ async function startNewGame() {
     `New game · span=${config.span}, ncaps=${config.ncaps}, spawn=${config.cap_spawn}, seed=${seed}${filterLabel}` +
     (modeSelect.value === "hvai" ? ` · You play ${humanColor === 0 ? "Orange" : "Rose"}` : "");
   syncUI();
+  centerBoardOnMobile();
 
   if (modeSelect.value === "hvai" && state.turn !== humanColor) {
     await triggerAiTurn();
@@ -401,6 +429,7 @@ async function boot() {
   await themeManager.load("themes.json");
   themeManager.populateSelect(themeSelect);
   renderer.setTheme(themeManager.active);
+  syncThemeLabels();
   updateModeVisibility();
 
   try {
