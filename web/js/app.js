@@ -13,6 +13,13 @@ const telemetryBar = el("telemetryBar");
 
 const modeSelect = el("modeSelect");
 const themeSelect = el("themeSelect");
+const rulesToggleBtn = el("rulesToggleBtn");
+const rulesModal = el("rulesModal");
+const rulesCloseBtn = el("rulesCloseBtn");
+const rulesGotItBtn = el("rulesGotItBtn");
+const rulesNcaps = el("rulesNcaps");
+const rulesSpan = el("rulesSpan");
+const rulesActiveSummary = el("rulesActiveSummary");
 const configToggleBtn = el("configToggleBtn");
 const configDrawer = el("configDrawer");
 const newGameBtn = el("newGameBtn");
@@ -111,11 +118,38 @@ function syncThemeLabels() {
   const rStrong = roseChip.querySelector("strong");
   if (oStrong) oStrong.textContent = p0;
   if (rStrong) rStrong.textContent = p1;
+  document.querySelectorAll("[data-p0-name]").forEach((node) => { node.textContent = p0; });
+  document.querySelectorAll("[data-p1-name]").forEach((node) => { node.textContent = p1; });
+}
+
+function syncRulesSummary() {
+  const span = state ? state.span : (Number.parseInt(spanInput.value, 10) || 15);
+  const ncaps = state ? state.ncaps : (Number.parseInt(ncapsInput.value, 10) || 3);
+  const cfg = state ? state.config : readConfig().config;
+  if (rulesSpan) rulesSpan.textContent = String(span);
+  if (rulesNcaps) rulesNcaps.textContent = String(ncaps);
+  if (rulesActiveSummary) {
+    const filters = cfg.move_filters && cfg.move_filters.length ? cfg.move_filters.join(", ") : "none";
+    rulesActiveSummary.textContent =
+      `Current setup: span ${span}, ${ncaps} caps, spawn ${cfg.cap_spawn}, winner ${cfg.winner_rule}, filters: ${filters}`;
+  }
+}
+
+function openRulesModal() {
+  syncThemeLabels();
+  syncRulesSummary();
+  rulesModal.classList.remove("hidden");
+  rulesCloseBtn.focus();
+}
+
+function closeRulesModal() {
+  rulesModal.classList.add("hidden");
 }
 
 function syncUI() {
   if (!state) return;
   syncThemeLabels();
+  syncRulesSummary();
   const p0 = playerName(0);
   const p1 = playerName(1);
   const ncaps = state.ncaps;
@@ -309,6 +343,13 @@ themeSelect.addEventListener("change", () => {
   }
 });
 
+rulesToggleBtn.addEventListener("click", openRulesModal);
+rulesCloseBtn.addEventListener("click", closeRulesModal);
+rulesGotItBtn.addEventListener("click", closeRulesModal);
+rulesModal.addEventListener("click", (evt) => {
+  if (evt.target === rulesModal) closeRulesModal();
+});
+
 configToggleBtn.addEventListener("click", () => configDrawer.classList.toggle("hidden"));
 newGameBtn.addEventListener("click", startNewGame);
 applyConfigBtn.addEventListener("click", () => {
@@ -335,8 +376,18 @@ stepBtn.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (evt) => {
+  if (evt.key === "Escape" && !rulesModal.classList.contains("hidden")) {
+    closeRulesModal();
+    return;
+  }
   if (evt.target.tagName === "INPUT" || evt.target.tagName === "SELECT") return;
-  if (evt.key === "c" || evt.key === "C") {
+  if (evt.key === "?") {
+    if (rulesModal.classList.contains("hidden")) {
+      openRulesModal();
+    } else {
+      closeRulesModal();
+    }
+  } else if (evt.key === "c" || evt.key === "C") {
     if (!attachCapBtn.disabled) {
       attachCapMode = !attachCapMode;
       syncUI();
