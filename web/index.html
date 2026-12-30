@@ -29,6 +29,7 @@
           <select id="themeSelect"></select>
         </label>
 
+        <button id="rulesToggleBtn" class="btn btn-secondary" type="button" title="Game rules (?)">Rules</button>
         <button id="configToggleBtn" class="btn btn-secondary" type="button">Config</button>
         <button id="newGameBtn" class="btn btn-primary" type="button">New Game</button>
       </div>
@@ -169,6 +170,81 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="rulesTitle">How to Play Metrason</h2>
+        <button id="rulesCloseBtn" class="btn btn-secondary modal-close" type="button" aria-label="Close rules">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="rules-lead">
+          A two-player strategy game between <strong class="p0-text" data-p0-name>Orange</strong> and
+          <strong class="p1-text" data-p1-name>Rose</strong>. Win by capturing all
+          <strong id="rulesNcaps">3</strong> caps or controlling the highest row when brick play stops.
+        </p>
+
+        <div class="rules-grid">
+          <section class="rules-block">
+            <h3>1. On Your Turn (pick one)</h3>
+            <ul>
+              <li><strong>Place a brick</strong> on any glowing legal slot.</li>
+              <li><strong>Retrieve a cap</strong> you own from the wall into your reserve (the brick stays).</li>
+              <li><strong>Place a brick + reserve cap</strong> together using the <em>Attach Reserve Cap</em> toggle.</li>
+            </ul>
+          </section>
+
+          <section class="rules-block">
+            <h3>2. Masonry Stacking</h3>
+            <ul>
+              <li>Ground row (row 0) holds up to <strong id="rulesSpan">15</strong> bricks side by side.</li>
+              <li>Every brick above row 0 must sit centered on two adjacent bricks directly below it.</li>
+            </ul>
+          </section>
+
+          <section class="rules-block">
+            <h3>3. Capturing Free Caps</h3>
+            <ul>
+              <li><strong>In-pyramid cap:</strong> captured when a brick lands on its exact slot.</li>
+              <li><strong>Fringe (margin) cap:</strong> captured by the first brick placed anywhere on that row (shown by the dashed guide line).</li>
+              <li><strong>Priority rule:</strong> if both match the same move, only the in-pyramid cap is captured.</li>
+              <li>At most one cap per brick — you cannot attach a reserve cap on a move that captures a free cap.</li>
+            </ul>
+          </section>
+
+          <section class="rules-block">
+            <h3>4. Blocking Effect</h3>
+            <ul>
+              <li>While any cap rests on a brick, no brick may be placed immediately to its left or right on the same row.</li>
+              <li>That also prevents upper bricks from using that capped brick as support until the cap is retrieved.</li>
+            </ul>
+          </section>
+
+          <section class="rules-block">
+            <h3>5. Winning, Stalemate &amp; Draws</h3>
+            <ul>
+              <li><strong>Cap victory:</strong> owning all caps wins immediately.</li>
+              <li><strong>No legal brick move:</strong> if only your bricks occupy the highest row, you win immediately. Otherwise, if you have a cap on the wall, you must retrieve one and play continues; if not, the highest row decides (or <em>Draw</em> if tied).</li>
+              <li><strong>Loop guards:</strong> 20 consecutive retrievals or a 3-fold repeated position ends in a draw.</li>
+            </ul>
+          </section>
+
+          <section class="rules-block">
+            <h3>6. Controls &amp; Config Options</h3>
+            <ul>
+              <li><strong>Click a glowing slot</strong> to place a brick; <strong>click your own cap</strong> on the wall to retrieve it.</li>
+              <li>Shortcuts: <kbd>C</kbd> attach reserve cap · <kbd>R</kbd> new game · <kbd>?</kbd> rules · <kbd>Esc</kbd> close.</li>
+              <li>Config toggles: <code>symmetric_mirror</code> spawn, <code>caps_tiebreak</code> winner rule, and <em>No caps on ground row (row 0)</em>.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="rules-active" id="rulesActiveSummary">Current setup: span 15, 3 caps, standard rules</span>
+        <button id="rulesGotItBtn" class="btn btn-primary" type="button">Got it</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/app.js"></script>
