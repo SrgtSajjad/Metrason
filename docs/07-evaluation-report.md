@@ -73,6 +73,17 @@ Sampled mid-game positions (`span=6`, `depth=3`, `n=8` positions, no time limit)
 | `blocking_pressure` | +1.50 | +0.50 |
 | `highest_brick_diff` | +4.00 | -12.29 |
 
+## Classic vs. Proposed Variant (*Grounded Metrason*)
+
+Comparison over `40` color-swapped games per rule set (`span = 15`, `ncaps = 3`, `cap_spawn = "classic_random"`, `AB(Ridge_v1, d=2)` vs `AB(Heuristic, d=2)`, `time_limit = 80 ms`, seeds `500..519`):
+
+| Rule Set | `winner_rule` | `move_filters` | Ridge W-L-D | Ridge % | 1st (O) / 2nd (R) | Avg Plies | `stalemate_win` | `all_caps` |
+| --- | --- | --- | :---: | ---: | :---: | ---: | ---: | ---: |
+| Classic | `standard` | none | 32-8-0 | 80.0% | 60.0% / 40.0% | 85.4 | 33 (82.5%) | 7 (17.5%) |
+| Proposed (*Grounded*) | `caps_tiebreak` | `no_cap_on_ground` | 34-6-0 | 85.0% | 35.0% / 65.0% | 84.4 | 28 (70.0%) | 12 (30.0%) |
+
+Disallowing row-0 caps keeps game length essentially unchanged while shifting more decisive finishes to mid-pyramid `all_caps` victories (`17.5%` → `30.0%`).
+
 ## Reproduce
 
 ```bash

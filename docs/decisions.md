@@ -20,13 +20,13 @@ When sources disagree, follow this order:
 | Ridge Regression ML `Eval` exported to JSON | Simple, fast, interpretable, satisfies ML `Eval` deliverable, and runs in pure Python inside Pyodide. |
 | Pyodide + HTML5 Canvas + `themes.json` for GitHub Pages | Runs the real Python AI in the browser with no backend; supports HvH, HvAI, and AIvAI plus instant theme switching. |
 | Ground width (`span = 15`) | Follows official PDF text precedence over C3P/screenshot (`13`). Configurable in `GameConfig`. |
-| UI themes via `themes.json` | Themes stay pluggable with zero code changes; start with `classic-meadow` matching the screenshots and add more themes later. |
+| Proposed variant (*Grounded Metrason*) | Locks `span=15`, `ncaps=3`, `cap_spawn="classic_random"` (not `symmetric_mirror`), `winner_rule="caps_tiebreak"`, `move_filters=("no_cap_on_ground",)`, plus loop guards (`max_consecutive_retrievals=20`, 3-fold draw). |
+| UI themes via `themes.json` | Pluggable with zero code changes; ships with illustrated `classic-meadow` (C3P sprites) and `victorian-london` (1900s London + glossy black top hats). |
 | Delivery transcripts kept outside Git | `../delivery/transcripts/` holds full AI chat logs so the public repo stays clean. |
 
-## Open Decisions (Revisit Anytime Before Freezing Final Variant)
+## Open Decisions (Optional Post-Submission Experiments)
 
 | Topic | Working Default | Note |
 | --- | --- | --- |
-| Proposed custom variant | Not locked in yet | Keep all 5 variant axes modular (`span`/`ncaps`, spawn rule, end condition, winner rule, move filter); lock one preset before final benchmark & report. |
-| ML bootstrapping (`v2`) | Single generation (`ridge_v1.json`) | Optionally run a second self-play generation with `ridge_v1` if time allows and compare in the report. |
-| Repetition / retrieval loop cap | `max_consecutive_retrievals = 20`, 3-fold draw guard | Prevents infinite cap-retrieval loops; configurable via `GameConfig`. |
+| ML bootstrapping (`v2`) | Single generation (`ridge_v1.json`) | Trainer supports `--bootstrap-from models/ridge_v1.json` for optional future comparison. |
+| Additional themes | `classic-meadow`, `victorian-london` | Add more themes directly in `web/themes.json` anytime with no renderer changes. |

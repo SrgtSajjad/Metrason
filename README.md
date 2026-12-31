@@ -9,8 +9,21 @@ Pure-Python implementation of the **Metrason** two-player masonry strategy game 
 - **Pure-Python stdlib core (`src/metrason/`):** Zero runtime dependencies — the exact same engine and AI agents run in CLI, tests, benchmarks, and in-browser via **Pyodide**.
 - **Strict decoupling:** `Game` owns rules/state/legality/termination; `Env` wraps `Game` for episodes/benchmarks; `Agent` depends only on `Game` / `GameState`.
 - **Rule fidelity:** Enforces PDF §5.3 capture priority (in-pyramid beats fringe on the same row), reference-counted cap blocking (§7), stalemate/win rules (§8–§9), and configurable loop/repetition guards.
-- **Modular variants & themes:** `span` (default **`15`** per PDF text), `ncaps`, cap spawning (`classic_random`, `symmetric_mirror`, `fixed`), winner rules (`standard`, `caps_tiebreak`), move filters (`no_cap_on_ground`), end conditions, and UI themes (`web/themes.json`, starting with `classic-meadow`) are all configurable without rewriting core code.
+- **Modular variants & themes:** `span = 15`, `ncaps = 3`, `cap_spawn` (`classic_random` default; optional `symmetric_mirror` & `fixed`), `winner_rule` (`standard`, `caps_tiebreak`), `move_filters` (`no_cap_on_ground`), custom `end_conditions`, and pluggable illustrated UI themes (`web/themes.json`: **`Classic Meadow`** with original C3P artwork & **`Victorian London (1900s)`** with glossy jet-black silk top hats).
+- **Playable Web App UX:** Pyodide Web Worker (non-freezing AI turns), HvH / HvAI / AIvAI (Play/Pause/Step), Config drawer, visual **Rules** modal powered by active theme sprites, and mobile-responsive layout.
 - **Offline ML, lightweight inference:** `scripts/train_eval.py` trains zero-intercept Ridge Regression on self-play games and exports `models/ridge_v1.json`; `JsonLinearEval` scores positions in pure Python.
+
+## Proposed Variant — *Grounded Metrason*
+
+Alongside classic Metrason, our finalized proposed variant keeps `span = 15`, `ncaps = 3`, and `cap_spawn = "classic_random"` while adding:
+- **`no_cap_on_ground`** — caps never spawn on row 0, and reserve caps cannot be placed on row 0.
+- **`caps_tiebreak`** — breaks mixed highest-row stalemate ties by total caps owned.
+- **Safety loop guards** — draw after `20` consecutive cap retrievals or `3`-fold repetition.
+
+Try it in CLI (or toggle both options in the web app's **Config** drawer):
+```bash
+metrason --mode hvai --span 15 --ncaps 3 --spawn classic_random --winner-rule caps_tiebreak --filter no_cap_on_ground
+```
 
 ## Quickstart
 
@@ -69,6 +82,19 @@ Full tables, head-to-head matrix, ablations, and learned weights: [docs/07-evalu
 
 - **Search ablation (`span=6, d=3`):** **56.2% node reduction** (`70.5 → 30.9` avg nodes) with Alpha-Beta + TT + Move Ordering.
 - **First vs Second player:** Orange `38.4%` vs Rose `61.6%` (`51.2% stalemate_win`, `48.8% all_caps`).
+
+## Deliverables Mapping
+
+| Assignment Item | Location |
+| --- | --- |
+| Problem statement (original + proposed variant) | [docs/01-problem-statement.md](docs/01-problem-statement.md) |
+| Core game rules (`Game` class & pluggable hooks) | [src/metrason/game.py](src/metrason/game.py), [src/metrason/rules/](src/metrason/rules/) |
+| Simulation environment (`Env` & ASCII renderer) | [src/metrason/env.py](src/metrason/env.py) |
+| Decoupled `Agent` & `AlphaBetaAgent` | [src/metrason/agents/](src/metrason/agents/) |
+| ML `Eval` design & training (`Ridge Regression`) | [docs/04-ai-and-ml-eval.md](docs/04-ai-and-ml-eval.md), [scripts/train_eval.py](scripts/train_eval.py), [models/ridge_v1.json](models/ridge_v1.json), [src/metrason/evals/linear_json.py](src/metrason/evals/linear_json.py) |
+| Benchmarking & performance evaluation | [scripts/benchmark.py](scripts/benchmark.py), [benchmarks/](benchmarks/), [docs/07-evaluation-report.md](docs/07-evaluation-report.md) |
+| Mandatory demos (Alpha-Beta vs Human / Random / Greedy) | CLI: [src/metrason/cli.py](src/metrason/cli.py) · Web: [web/](web/) & https://srgtsajjad.github.io/Metrason/ |
+| Tests & CI | [tests/](tests/) (`46` passing), [.github/workflows/ci.yml](.github/workflows/ci.yml), [.github/workflows/pages.yml](.github/workflows/pages.yml) |
 
 ## Documentation
 
