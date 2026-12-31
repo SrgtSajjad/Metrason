@@ -105,9 +105,9 @@ class GameConfig:
     fixed_caps: tuple[FixedCapSpec, ...] = ()
     max_consecutive_retrievals: int | None = 20
     allow_repetition_draw: bool = True
-    move_filters: tuple[str, ...] = ()
+    move_filters: tuple[str, ...] = ("no_cap_on_ground",)
     end_conditions: tuple[str, ...] = ()
-    winner_rule: str = "standard"
+    winner_rule: str = "caps_tiebreak"
 
     def __post_init__(self) -> None:
         if self.span < 1:

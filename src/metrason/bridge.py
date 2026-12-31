@@ -86,9 +86,13 @@ def _config_from_dict(data: dict[str, Any] | None) -> GameConfig:
             else int(data.get("max_consecutive_retrievals", 20))
         ),
         allow_repetition_draw=bool(data.get("allow_repetition_draw", True)),
-        move_filters=tuple(str(x) for x in (data.get("move_filters") or ())),
+        move_filters=(
+            ("no_cap_on_ground",)
+            if "move_filters" not in data
+            else tuple(str(x) for x in (data.get("move_filters") or ()))
+        ),
         end_conditions=tuple(str(x) for x in (data.get("end_conditions") or ())),
-        winner_rule=str(data.get("winner_rule", "standard")),
+        winner_rule=str(data.get("winner_rule", "caps_tiebreak")),
     )
 
 
