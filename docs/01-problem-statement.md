@@ -45,8 +45,8 @@ Our finalized custom variant keeps the official board geometry (`span = 15`, `nc
 | Safety loop guards | — | `max_consecutive_retrievals = 20`, 3-fold position repetition draw |
 
 ```bash
-# Play the proposed variant in CLI
-metrason --mode hvai --span 15 --ncaps 3 --spawn classic_random --winner-rule caps_tiebreak --filter no_cap_on_ground
+# Default CLI run now uses Grounded Metrason (pass --classic for classic PDF rules)
+metrason --mode hvai --orange ab-ridge --rose ab-ridge --depth 3
 ```
 
 Every rule axis remains modular in `GameConfig` / `src/metrason/rules/` (including optional `symmetric_mirror` spawning and custom hook registration) so additional presets can be compared without modifying `Game`.

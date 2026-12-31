@@ -20,9 +20,10 @@ Alongside classic Metrason, our finalized proposed variant keeps `span = 15`, `n
 - **`caps_tiebreak`** — breaks mixed highest-row stalemate ties by total caps owned.
 - **Safety loop guards** — draw after `20` consecutive cap retrievals or `3`-fold repetition.
 
-Try it in CLI (or toggle both options in the web app's **Config** drawer):
+Try it in CLI (now enabled **by default**; pass `--classic` for original PDF rules):
 ```bash
-metrason --mode hvai --span 15 --ncaps 3 --spawn classic_random --winner-rule caps_tiebreak --filter no_cap_on_ground
+metrason --mode hvai --orange ab-ridge --rose ab-ridge --depth 3
+metrason --mode hvai --classic --orange ab-ridge --rose ab-ridge --depth 3
 ```
 
 ## Quickstart

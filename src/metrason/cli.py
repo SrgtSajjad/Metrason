@@ -303,15 +303,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--winner-rule",
         choices=("standard", "caps_tiebreak"),
-        default="standard",
-        help="Winner resolution rule.",
+        default="caps_tiebreak",
+        help="Winner resolution rule (default: caps_tiebreak).",
     )
     parser.add_argument(
         "--filter",
         dest="move_filters",
         action="append",
-        default=[],
-        help="Optional move filter hook name (repeatable).",
+        default=None,
+        help="Move filter hook name (repeatable; defaults to no_cap_on_ground).",
+    )
+    parser.add_argument(
+        "--classic",
+        action="store_true",
+        help="Use classic PDF rules (standard winner rule, no row-0 cap filter).",
     )
     parser.add_argument("--seed", type=int, default=42, help="Game RNG seed (default: 42).")
     parser.add_argument("--max-plies", type=int, default=300, help="Safety max plies per game.")
@@ -323,12 +328,22 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.classic:
+        winner_rule = "standard"
+        move_filters: tuple[str, ...] = ()
+    else:
+        winner_rule = args.winner_rule
+        move_filters = (
+            ("no_cap_on_ground",)
+            if args.move_filters is None
+            else tuple(args.move_filters)
+        )
     config = GameConfig(
         span=args.span,
         ncaps=args.ncaps,
         cap_spawn=args.spawn,
-        winner_rule=args.winner_rule,
-        move_filters=tuple(args.move_filters),
+        winner_rule=winner_rule,
+        move_filters=move_filters,
     )
     return run_cli_game(
         mode=args.mode,

@@ -24,6 +24,8 @@ def test_initial_state_geometry_default_span_15() -> None:
     game = Game()
     assert game.config.span == 15
     assert game.config.ncaps == 3
+    assert game.config.winner_rule == "caps_tiebreak"
+    assert game.config.move_filters == ("no_cap_on_ground",)
 
     state = game.new_state(seed=42)
     assert len(state.height) == 30
@@ -202,6 +204,7 @@ def test_place_brick_with_cap_forbidden_on_free_cap_or_fringe_row() -> None:
             ncaps=3,
             cap_spawn="fixed",
             fixed_caps=((0, 2), (1, "left"), (2, 0)),
+            move_filters=(),
         )
     )
     state = game.new_state()
@@ -290,7 +293,7 @@ def test_stalemate_leader_wins_immediately() -> None:
 
 
 def test_stalemate_non_leader_with_cap_continues_without_cap_loses_or_draws() -> None:
-    game = Game(GameConfig(span=2, ncaps=2))
+    game = Game(GameConfig(span=2, ncaps=2, winner_rule="standard"))
     # Non-leader (ROSE) has NO brick moves, HAS a placed cap -> game stays ONGOING, only retrieve.
     state = game.state_from_caps(
         [
